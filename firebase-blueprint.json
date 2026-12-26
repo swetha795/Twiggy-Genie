@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and dietary/allergen safeguards stored privately per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "dietaryPreference": { "type": "string", "enum": ["none", "veg", "vegan", "eggetarian", "non-veg"] },
+        "jainOnly": { "type": "boolean" },
+        "allergens": {
+          "type": "array",
+          "description": "Strict allowlisted allergen identifiers (max 15)."
+        },
+        "spicePreference": { "type": "string", "enum": ["mild", "medium", "spicy", "extra-spicy"] },
+        "maxBudgetInr": { "type": "number" },
+        "deliveryAddress": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "email", "dietaryPreference", "jainOnly", "spicePreference", "maxBudgetInr", "deliveryAddress", "createdAt", "updatedAt"]
+    },
+    "CartItemDoc": {
+      "title": "CartItemDoc",
+      "description": "Persistent shopping cart item scoped strictly to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dishId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dishName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "unitPriceInr": { "type": "number" },
+        "quantity": { "type": "number" },
+        "dietaryType": { "type": "string", "enum": ["veg", "vegan", "eggetarian", "non-veg"] },
+        "isJainFriendly": { "type": "boolean" },
+        "spiceLevel": { "type": "string", "enum": ["mild", "medium", "spicy", "extra-spicy"] },
+        "allergens": { "type": "array", "description": "Allowlisted allergen identifiers." },
+        "prepTimeMins": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dishId", "restaurantId", "restaurantName", "dishName", "unitPriceInr", "quantity", "dietaryType", "isJainFriendly", "spiceLevel", "prepTimeMins", "updatedAt"]
+    },
+    "UserOrder": {
+      "title": "UserOrder",
+      "description": "Persisted order snapshot under the authenticated user with immutable financial fields.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "confirmationId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subtotalInr": { "type": "number" },
+        "deliveryFeeInr": { "type": "number" },
+        "taxInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "deliveryAddress": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "etaMins": { "type": "number" },
+        "distanceKm": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded order line-item summaries (max 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "ownerId", "restaurantId", "restaurantName", "confirmationId", "subtotalInr", "deliveryFeeInr", "taxInr", "totalInr", "deliveryAddress", "status", "etaMins", "distanceKm", "createdAt", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Public read-only restaurant catalog document; writes restricted to admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isOpen": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "isOpen", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and dietary/allergen preferences."
+    },
+    "/users/{userId}/cart/{dishId}": {
+      "schema": { "$ref": "#/entities/CartItemDoc" },
+      "description": "Persistent shopping cart items scoped strictly to the owning user."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/UserOrder" },
+      "description": "Authenticated user order history with immutable payment fields."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Optional synced restaurant availability catalog (admin write only)."
+    }
+  }
+}

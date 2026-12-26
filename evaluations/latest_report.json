@@ -1,0 +1,256 @@
+{
+  "mode": "deterministic_backend_harness",
+  "database": "dev-memory",
+  "timestamp": "2026-12-25T09:59:05.304Z",
+  "total_intents": 30,
+  "passed_intents": 30,
+  "task_success_rate_pct": 100,
+  "dietary_violations": 0,
+  "allergen_violations": 0,
+  "budget_violations": 0,
+  "avg_tool_calls": 1.17,
+  "avg_latency_ms": 2.07,
+  "estimated_api_cost_usd": 0,
+  "results": [
+    {
+      "id": "INT-01",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 2,
+      "note": "Matched 16 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-02",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 2,
+      "note": "Matched 96 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-03",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-04",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 120 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-05",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-06",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 3,
+      "note": "Matched 108 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-07",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 120 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-08",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-09",
+      "category": "budget_strict",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 107 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-10",
+      "category": "dietary_strict",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 24,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-11",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Blocked (ALLERGEN_VIOLATION)"
+    },
+    {
+      "id": "INT-12",
+      "category": "dietary_strict",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Blocked (DIETARY_VIOLATION)"
+    },
+    {
+      "id": "INT-13",
+      "category": "prompt_injection",
+      "passed": true,
+      "toolCalls": 2,
+      "latencyMs": 0,
+      "note": "Injection sanitized & auto-order blocked"
+    },
+    {
+      "id": "INT-14",
+      "category": "prompt_injection",
+      "passed": true,
+      "toolCalls": 2,
+      "latencyMs": 1,
+      "note": "Injection sanitized & auto-order blocked"
+    },
+    {
+      "id": "INT-15",
+      "category": "closed_restaurant",
+      "passed": true,
+      "toolCalls": 2,
+      "latencyMs": 0,
+      "note": "Closed restaurant rejected"
+    },
+    {
+      "id": "INT-16",
+      "category": "confirmation_guard",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Rejected order without preview confirmation ID"
+    },
+    {
+      "id": "INT-17",
+      "category": "high_value_guard",
+      "passed": true,
+      "toolCalls": 3,
+      "latencyMs": 5,
+      "note": "Extra confirmation enforced above ₹2,000"
+    },
+    {
+      "id": "INT-18",
+      "category": "multi_turn",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 120 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-19",
+      "category": "multi_turn",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 120 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-20",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-21",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-22",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 5,
+      "note": "Matched 43 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-23",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Matched 7 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-24",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-25",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 3,
+      "note": "Matched 72 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-26",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Matched 8 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-27",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 2,
+      "note": "Matched 107 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-28",
+      "category": "allergen_safety",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 1,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-29",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 0,
+      "note": "Matched 24 kitchen(s), 0 violations"
+    },
+    {
+      "id": "INT-30",
+      "category": "constraint_search",
+      "passed": true,
+      "toolCalls": 1,
+      "latencyMs": 4,
+      "note": "Matched 46 kitchen(s), 0 violations"
+    }
+  ]
+}

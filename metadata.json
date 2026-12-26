@@ -1,0 +1,6 @@
+{
+  "name": "Twiggy Genie",
+  "description": "Agentic AI food ordering platform with natural-language search, dietary and allergen safeguards, live cart management, MCP server, and real-time order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

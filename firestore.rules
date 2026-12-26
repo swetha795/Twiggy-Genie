@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'swethasivakumar233@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Strict allowlist check validates EVERY element of the allergens list (not just index 0).
+    function isValidAllergens(list) {
+      return list is list
+        && list.size() <= 15
+        && list.hasOnly(['peanuts', 'tree-nuts', 'dairy', 'gluten', 'soy', 'shellfish', 'eggs']);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'email', 'dietaryPreference', 'jainOnly',
+          'spicePreference', 'maxBudgetInr', 'deliveryAddress', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'email', 'dietaryPreference', 'jainOnly', 'allergens',
+          'spicePreference', 'maxBudgetInr', 'deliveryAddress', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.dietaryPreference in ['none', 'veg', 'vegan', 'eggetarian', 'non-veg']
+        && data.jainOnly is bool
+        && (!('allergens' in data) || isValidAllergens(data.allergens))
+        && data.spicePreference in ['mild', 'medium', 'spicy', 'extra-spicy']
+        && data.maxBudgetInr is number && data.maxBudgetInr >= 50 && data.maxBudgetInr <= 20000
+        && data.deliveryAddress is string && data.deliveryAddress.size() >= 1 && data.deliveryAddress.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCartItem(data, userId, dishId) {
+      return data.keys().hasAll([
+          'ownerId', 'dishId', 'restaurantId', 'restaurantName', 'dishName',
+          'unitPriceInr', 'quantity', 'dietaryType', 'isJainFriendly',
+          'spiceLevel', 'prepTimeMins', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dishId', 'restaurantId', 'restaurantName', 'dishName',
+          'unitPriceInr', 'quantity', 'dietaryType', 'isJainFriendly',
+          'spiceLevel', 'allergens', 'prepTimeMins', 'imageUrl', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.dishId is string && data.dishId == dishId && isValidId(data.dishId)
+        && data.restaurantId is string && isValidId(data.restaurantId)
+        && data.restaurantName is string && data.restaurantName.size() >= 1 && data.restaurantName.size() <= 120
+        && data.dishName is string && data.dishName.size() >= 1 && data.dishName.size() <= 120
+        && data.unitPriceInr is number && data.unitPriceInr >= 1 && data.unitPriceInr <= 50000
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 20
+        && data.dietaryType in ['veg', 'vegan', 'eggetarian', 'non-veg']
+        && data.isJainFriendly is bool
+        && data.spiceLevel in ['mild', 'medium', 'spicy', 'extra-spicy']
+        && (!('allergens' in data) || isValidAllergens(data.allergens))
+        && data.prepTimeMins is number && data.prepTimeMins >= 1 && data.prepTimeMins <= 180
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 240))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserOrder(data, userId, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'ownerId', 'restaurantId', 'restaurantName', 'confirmationId',
+          'subtotalInr', 'deliveryFeeInr', 'taxInr', 'totalInr',
+          'deliveryAddress', 'status', 'etaMins', 'distanceKm', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'ownerId', 'restaurantId', 'restaurantName', 'confirmationId',
+          'subtotalInr', 'deliveryFeeInr', 'taxInr', 'totalInr',
+          'deliveryAddress', 'status', 'etaMins', 'distanceKm', 'items', 'createdAt', 'updatedAt'
+        ])
+        && data.orderId is string && data.orderId == orderId
+        && data.ownerId is string && data.ownerId == userId
+        && data.restaurantId is string && isValidId(data.restaurantId)
+        && data.restaurantName is string && data.restaurantName.size() >= 1 && data.restaurantName.size() <= 120
+        && data.confirmationId is string && isValidId(data.confirmationId)
+        && data.subtotalInr is number && data.subtotalInr >= 0 && data.subtotalInr <= 500000
+        && data.deliveryFeeInr is number && data.deliveryFeeInr >= 0 && data.deliveryFeeInr <= 5000
+        && data.taxInr is number && data.taxInr >= 0 && data.taxInr <= 100000
+        && data.totalInr is number && data.totalInr >= 0 && data.totalInr <= 600000
+        && data.deliveryAddress is string && data.deliveryAddress.size() >= 1 && data.deliveryAddress.size() <= 200
+        && data.status in ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']
+        && data.etaMins is number && data.etaMins >= 1 && data.etaMins <= 240
+        && data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 100
+        && (!('items' in data) || (data.items is list && data.items.size() <= 30 && (data.items.size() == 0 || data.items[0] is map)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminOrderTransition(prevStatus, nextStatus) {
+      return (prevStatus == 'PLACED' && nextStatus in ['ACCEPTED', 'CANCELLED'])
+        || (prevStatus == 'ACCEPTED' && nextStatus in ['PREPARING', 'CANCELLED'])
+        || (prevStatus == 'PREPARING' && nextStatus in ['OUT_FOR_DELIVERY', 'CANCELLED'])
+        || (prevStatus == 'OUT_FOR_DELIVERY' && nextStatus in ['DELIVERED', 'CANCELLED']);
+    }
+
+    // Strict owner isolation for profiles, carts, and orders
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isVerifiedOwner(userId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'dietaryPreference', 'jainOnly', 'allergens',
+          'spicePreference', 'maxBudgetInr', 'deliveryAddress', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // Persistent shopping cart — strictly owner-only read/write
+      match /cart/{dishId} {
+        allow get: if isValidId(userId) && isValidId(dishId) && isVerifiedOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+        allow create: if isValidId(userId)
+          && isValidId(dishId)
+          && isVerifiedOwner(userId)
+          && isValidCartItem(incoming(), userId, dishId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(dishId)
+          && isVerifiedOwner(userId)
+          && isValidCartItem(incoming(), userId, dishId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dishId == existing().dishId
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().unitPriceInr == existing().unitPriceInr
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(dishId) && isVerifiedOwner(userId);
+      }
+
+      // Orders — payment fields & lifecycle progression strictly locked!
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && (isVerifiedOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && ((request.auth.uid == userId && request.auth.token.email_verified == true) || isAdmin());
+        allow create: if isValidId(userId)
+          && isValidId(orderId)
+          && isVerifiedOwner(userId)
+          && isValidUserOrder(incoming(), userId, orderId)
+          && incoming().status == 'PLACED'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(orderId)
+          && isValidUserOrder(incoming(), userId, orderId)
+          && !(existing().status in ['DELIVERED', 'CANCELLED'])
+          // Payment & identity fields are strictly immutable after creation
+          && incoming().orderId == existing().orderId
+          && incoming().ownerId == existing().ownerId
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().confirmationId == existing().confirmationId
+          && incoming().subtotalInr == existing().subtotalInr
+          && incoming().deliveryFeeInr == existing().deliveryFeeInr
+          && incoming().taxInr == existing().taxInr
+          && incoming().totalInr == existing().totalInr
+          && incoming().etaMins == existing().etaMins
+          && incoming().distanceKm == existing().distanceKm
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && (
+            // Customers may ONLY cancel their own active (undelivered) order — never fake delivery or alter payment/ETA!
+            (isVerifiedOwner(userId) && incoming().status == 'CANCELLED')
+            // Admins may only advance along valid sequential status transitions
+            || (isAdmin() && isValidAdminOrderTransition(existing().status, incoming().status))
+          );
+        allow delete: if false;
+      }
+    }
+
+    // Optional synced catalog status collection — public read, admin-only write
+    match /restaurants/{restaurantId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(restaurantId)
+        && isAdmin()
+        && incoming().keys().hasAll(['id', 'name', 'isOpen', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'name', 'isOpen', 'updatedAt'])
+        && incoming().id == restaurantId
+        && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 120
+        && incoming().isOpen is bool
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}
